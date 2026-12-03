@@ -1,287 +1,256 @@
 import React from 'react';
 import { portfolioData } from '../data/portfolioData';
-import ScrambleText from './ScrambleText';
-import { GraduationCap, Calendar, MapPin, Trophy, Award, CheckCircle2 } from 'lucide-react';
+import MaskReveal from './MaskReveal';
+import TiltCard from './TiltCard';
+import { Calendar, MapPin, Trophy } from 'lucide-react';
 
 export default function Education() {
   const { education, achievements } = portfolioData;
 
   return (
-    <section id="education" className="section" style={{ borderTop: 'var(--border-width) solid var(--border-color)' }}>
+    <section id="education" className="section">
       <div className="container">
-        {/* Education Sub-section */}
+        {/* Education Section */}
         <div>
-          <div className="section-header">
-            <div className="section-tag-box">
-              <span>// 05. ACADEMIC CREDENTIALS</span>
+          <MaskReveal>
+            <div className="section-header">
+              <div className="section-tag-neo">
+                <span>// 05. Academic Credentials</span>
+              </div>
+              <h2 className="section-title">Education History</h2>
+              <p className="section-subtitle">
+                Formal academic foundation in Computer Science and Engineering at Rajeev Gandhi Memorial College of Engineering and Technology.
+              </p>
             </div>
-            <h2 className="section-title">
-              <ScrambleText text="EDUCATION & ACHIEVEMENTS" />
-            </h2>
-            <p className="section-subtitle">
-              Formal academic foundation at Rajeev Gandhi Memorial College of Engineering and Technology alongside competitive hackathon achievements.
-            </p>
-          </div>
+          </MaskReveal>
 
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 330px), 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
               gap: '1.5rem',
-              marginBottom: '5rem'
+              marginBottom: '4.5rem'
             }}
           >
             {education.map((item, index) => {
               const isCurrent = item.isCurrent;
               return (
-                <div
-                  key={index}
-                  className="neobrutal-card"
-                  style={{
-                    padding: '1.85rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    background: 'var(--bg-card)'
-                  }}
-                >
-                  <div>
-                    {/* Top Row: Period & Grade */}
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        marginBottom: '0.85rem'
-                      }}
-                    >
+                <MaskReveal key={index} delay={index * 70}>
+                  <TiltCard
+                    className="neo-card"
+                    maxTilt={3.5}
+                    style={{
+                      padding: '1.65rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      height: '100%'
+                    }}
+                  >
+                    <div>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          marginBottom: '0.85rem',
+                          gap: '0.5rem'
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.35rem',
+                            fontSize: '0.78rem',
+                            fontFamily: 'var(--font-mono)',
+                            fontWeight: 600,
+                            color: 'var(--text-dim)'
+                          }}
+                        >
+                          <Calendar size={13} color="var(--coral)" />
+                          <span>{item.period}</span>
+                        </div>
+
+                        <span className={`badge-neo ${isCurrent ? 'badge-neo-coral' : ''}`} style={{ fontSize: '0.76rem' }}>
+                          {item.grade}
+                        </span>
+                      </div>
+
+                      <h3
+                        style={{
+                          fontSize: '1.18rem',
+                          fontWeight: 800,
+                          color: 'var(--text-primary)',
+                          marginBottom: '0.3rem',
+                          lineHeight: 1.28
+                        }}
+                      >
+                        {item.degree}
+                      </h3>
+
+                      <div
+                        style={{
+                          fontSize: '0.9rem',
+                          fontWeight: 700,
+                          color: 'var(--ocean-mid)',
+                          marginBottom: '0.5rem'
+                        }}
+                      >
+                        {item.institution}
+                      </div>
+
                       <div
                         style={{
                           display: 'flex',
                           alignItems: 'center',
                           gap: '0.35rem',
-                          fontSize: '0.8rem',
-                          fontFamily: 'var(--font-mono)',
-                          fontWeight: 700,
-                          color: 'var(--text-dim)'
+                          fontSize: '0.78rem',
+                          color: 'var(--text-dim)',
+                          marginBottom: '0.9rem',
+                          fontFamily: 'var(--font-mono)'
                         }}
                       >
-                        <Calendar size={13} />
-                        <span>{item.period}</span>
+                        <MapPin size={12} />
+                        <span>{item.location}</span>
                       </div>
 
+                      <p
+                        style={{
+                          fontSize: '0.88rem',
+                          color: 'var(--text-muted)',
+                          lineHeight: 1.62,
+                          marginBottom: '1.15rem'
+                        }}
+                      >
+                        {item.details}
+                      </p>
+                    </div>
+
+                    {item.coursework && (
                       <div
                         style={{
-                          padding: '0.22rem 0.75rem',
-                          background: isCurrent ? 'var(--accent-lime)' : 'var(--bg-surface)',
-                          color: isCurrent ? '#000000' : 'var(--text-primary)',
-                          border: '2px solid var(--border-color)',
-                          boxShadow: '2px 2px 0px var(--shadow-color)',
-                          fontSize: '0.82rem',
-                          fontFamily: 'var(--font-mono)',
-                          fontWeight: 900
+                          paddingTop: '0.85rem',
+                          borderTop: '1px solid var(--border-subtle)',
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          gap: '0.35rem'
                         }}
                       >
-                        {item.grade}
+                        {item.coursework.map((c, cIdx) => (
+                          <span
+                            key={cIdx}
+                            className="badge-neo"
+                            style={{ fontSize: '0.72rem', padding: '0.16rem 0.55rem' }}
+                          >
+                            {c}
+                          </span>
+                        ))}
                       </div>
-                    </div>
-
-                    {/* Degree */}
-                    <h3
-                      style={{
-                        fontSize: '1.3rem',
-                        fontWeight: 900,
-                        textTransform: 'uppercase',
-                        color: 'var(--text-primary)',
-                        marginBottom: '0.35rem',
-                        lineHeight: 1.2
-                      }}
-                    >
-                      {item.degree}
-                    </h3>
-
-                    {/* Institution */}
-                    <div
-                      style={{
-                        fontSize: '0.94rem',
-                        fontWeight: 700,
-                        color: 'var(--text-secondary)',
-                        marginBottom: '0.65rem'
-                      }}
-                    >
-                      {item.institution}
-                    </div>
-
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        fontSize: '0.8rem',
-                        color: 'var(--text-dim)',
-                        marginBottom: '1rem',
-                        fontFamily: 'var(--font-mono)'
-                      }}
-                    >
-                      <MapPin size={13} />
-                      <span>{item.location}</span>
-                    </div>
-
-                    {/* Details */}
-                    <p
-                      style={{
-                        fontSize: '0.88rem',
-                        color: 'var(--text-muted)',
-                        lineHeight: 1.6,
-                        marginBottom: '1.25rem'
-                      }}
-                    >
-                      {item.details}
-                    </p>
-                  </div>
-
-                  {/* Coursework Tags */}
-                  {item.coursework && (
-                    <div
-                      style={{
-                        paddingTop: '0.85rem',
-                        borderTop: '2px solid var(--border-color)',
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        gap: '0.35rem'
-                      }}
-                    >
-                      {item.coursework.map((c, cIdx) => (
-                        <span
-                          key={cIdx}
-                          style={{
-                            fontSize: '0.74rem',
-                            fontFamily: 'var(--font-mono)',
-                            padding: '0.15rem 0.55rem',
-                            border: '1.5px solid var(--border-color)',
-                            background: 'var(--bg-surface)',
-                            fontWeight: 600
-                          }}
-                        >
-                          {c}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                    )}
+                  </TiltCard>
+                </MaskReveal>
               );
             })}
           </div>
         </div>
 
-        {/* Separate Achievements Showcase */}
-        <div>
-          <div className="section-header">
-            <div className="section-tag-box">
-              <span>// RECOGNITION & HONORS</span>
+        {/* Achievements Section */}
+        <div id="achievements">
+          <MaskReveal>
+            <div className="section-header">
+              <div className="section-tag-neo">
+                <span>// Recognition &amp; Honors</span>
+              </div>
+              <h3 className="section-title">Key Achievements</h3>
+              <p className="section-subtitle">
+                Verified competitive standings, leaderboard performance, and developer community recognition.
+              </p>
             </div>
-            <h3 className="section-title">
-              <ScrambleText text="KEY ACHIEVEMENTS" />
-            </h3>
-            <p className="section-subtitle">
-              Verified competitive standings, leaderboard performance, and event coordination awards.
-            </p>
-          </div>
+          </MaskReveal>
 
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 330px), 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
               gap: '1.5rem'
             }}
           >
             {achievements.map((item, index) => (
-              <div
-                key={index}
-                className="neobrutal-card"
-                style={{
-                  padding: '1.85rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  background: 'var(--bg-card)'
-                }}
-              >
-                <div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      marginBottom: '1rem'
-                    }}
-                  >
-                    <span
+              <MaskReveal key={index} delay={index * 80}>
+                <TiltCard
+                  className="neo-card"
+                  maxTilt={3.5}
+                  style={{
+                    padding: '1.75rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    height: '100%'
+                  }}
+                >
+                  <div>
+                    <div
                       style={{
-                        display: 'inline-flex',
+                        display: 'flex',
                         alignItems: 'center',
-                        gap: '0.45rem',
-                        padding: '0.25rem 0.75rem',
-                        background: 'var(--accent-lime)',
-                        color: '#000000',
-                        border: '2px solid var(--border-color)',
-                        boxShadow: '2.5px 2.5px 0px var(--shadow-color)',
-                        fontSize: '0.82rem',
-                        fontFamily: 'var(--font-mono)',
-                        fontWeight: 900
+                        justifyContent: 'space-between',
+                        marginBottom: '0.95rem',
+                        gap: '0.5rem'
                       }}
                     >
-                      <Trophy size={14} />
-                      <span>{item.badge}</span>
-                    </span>
+                      <span className="badge-neo badge-neo-coral" style={{ fontSize: '0.76rem' }}>
+                        <Trophy size={13} />
+                        <span>{item.badge}</span>
+                      </span>
 
-                    <span
+                      <span
+                        style={{
+                          fontSize: '0.76rem',
+                          fontFamily: 'var(--font-mono)',
+                          color: 'var(--text-dim)',
+                          fontWeight: 600
+                        }}
+                      >
+                        {item.date}
+                      </span>
+                    </div>
+
+                    <h4
                       style={{
-                        fontSize: '0.78rem',
-                        fontFamily: 'var(--font-mono)',
-                        color: 'var(--text-dim)',
-                        fontWeight: 700
+                        fontSize: '1.2rem',
+                        fontWeight: 800,
+                        color: 'var(--text-primary)',
+                        lineHeight: 1.28,
+                        marginBottom: '0.35rem'
                       }}
                     >
-                      {item.date}
-                    </span>
+                      {item.title}
+                    </h4>
+
+                    <div
+                      style={{
+                        fontSize: '0.9rem',
+                        fontWeight: 700,
+                        color: 'var(--ocean-mid)',
+                        marginBottom: '0.75rem'
+                      }}
+                    >
+                      {item.organization}
+                    </div>
+
+                    <p
+                      style={{
+                        fontSize: '0.88rem',
+                        color: 'var(--text-muted)',
+                        lineHeight: 1.65
+                      }}
+                    >
+                      {item.description}
+                    </p>
                   </div>
-
-                  <h4
-                    style={{
-                      fontSize: '1.3rem',
-                      fontWeight: 900,
-                      textTransform: 'uppercase',
-                      color: 'var(--text-primary)',
-                      lineHeight: 1.25,
-                      marginBottom: '0.4rem'
-                    }}
-                  >
-                    {item.title}
-                  </h4>
-
-                  <div
-                    style={{
-                      fontSize: '0.92rem',
-                      fontWeight: 700,
-                      color: 'var(--text-secondary)',
-                      marginBottom: '0.85rem'
-                    }}
-                  >
-                    {item.organization}
-                  </div>
-
-                  <p
-                    style={{
-                      fontSize: '0.9rem',
-                      color: 'var(--text-muted)',
-                      lineHeight: 1.65
-                    }}
-                  >
-                    {item.description}
-                  </p>
-                </div>
-              </div>
+                </TiltCard>
+              </MaskReveal>
             ))}
           </div>
         </div>

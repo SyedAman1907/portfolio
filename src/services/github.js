@@ -6,20 +6,22 @@
 const CACHE_KEY = 'syed_aman_github_repos_cache_v3';
 const CACHE_TTL_MS = 1000 * 60 * 15; // 15 minutes cache to respect GitHub rate limits
 
-export async function fetchGitHubRepositories(usernameOverride) {
+export async function fetchGitHubRepositories(usernameOverride, forceRefresh = false) {
   const username = usernameOverride || 'SyedAman1907';
 
-  // Check sessionStorage cache first
-  try {
-    const cached = sessionStorage.getItem(CACHE_KEY);
-    if (cached) {
-      const { timestamp, data } = JSON.parse(cached);
-      if (Date.now() - timestamp < CACHE_TTL_MS && Array.isArray(data) && data.length > 0) {
-        return { success: true, data, fromCache: true, username };
+  // Check sessionStorage cache first unless forceRefresh is requested
+  if (!forceRefresh) {
+    try {
+      const cached = sessionStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const { timestamp, data } = JSON.parse(cached);
+        if (Date.now() - timestamp < CACHE_TTL_MS && Array.isArray(data) && data.length > 0) {
+          return { success: true, data, fromCache: true, username };
+        }
       }
+    } catch (err) {
+      console.warn('Could not read GitHub cache:', err);
     }
-  } catch (err) {
-    console.warn('Could not read GitHub cache:', err);
   }
 
   const endpoint = `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=100`;

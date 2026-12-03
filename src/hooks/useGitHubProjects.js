@@ -1,35 +1,42 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { fetchGitHubRepositories } from '../services/github';
 
 export function useGitHubProjects(username) {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
   const [activeFilter, setActiveFilter] = useState('All');
+  const [lastUpdated, setLastUpdated] = useState(null);
 
-  useEffect(() => {
-    let isMounted = true;
-
-    async function loadProjects() {
+  const loadProjects = useCallback(async (forceRefresh = false) => {
+    if (forceRefresh) {
+      setRefreshing(true);
+    } else {
       setLoading(true);
-      setError(null);
-      const res = await fetchGitHubRepositories(username);
-      if (!isMounted) return;
+    }
+    setError(null);
 
-      if (res.success) {
-        setProjects(res.data);
-      } else {
-        setError(res.error || 'Failed to fetch repositories');
-      }
-      setLoading(false);
+    const res = await fetchGitHubRepositories(username, forceRefresh);
+
+    if (res.success) {
+      setProjects(res.data);
+      setLastUpdated(new Date());
+    } else {
+      setError(res.error || 'Failed to fetch repositories');
     }
 
-    loadProjects();
-
-    return () => {
-      isMounted = false;
-    };
+    setLoading(false);
+    setRefreshing(false);
   }, [username]);
+
+  useEffect(() => {
+    loadProjects(false);
+  }, [loadProjects]);
+
+  const refresh = useCallback(() => {
+    return loadProjects(true);
+  }, [loadProjects]);
 
   const filteredProjects = useMemo(() => {
     if (activeFilter === 'All') return projects;
@@ -127,8 +134,11 @@ export function useGitHubProjects(username) {
     projects,
     filteredProjects,
     loading,
+    refreshing,
     error,
     activeFilter,
-    setActiveFilter
+    setActiveFilter,
+    refresh,
+    lastUpdated
   };
 }

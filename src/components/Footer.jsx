@@ -9,84 +9,59 @@ export default function Footer() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const tickerItems = [
-    'SYED AMAN MIRZANULLAH',
-    'WEB DEVELOPER',
-    'B.TECH CSE @ RGMCET',
-    'GOOGLE STUDENT AMBASSADOR',
-    '4TH PLACE MONGODB IMMERSION',
-    'REACT.JS & MODERN ARCHITECTURE',
-    'AVAILABLE FOR INTERNSHIPS'
-  ];
-
   return (
     <footer
       style={{
-        borderTop: 'var(--border-thick) solid var(--border-color)',
-        background: 'var(--bg-card)',
+        borderTop: '1px solid var(--border-subtle)',
+        background: 'var(--footer-bg)',
         position: 'relative',
-        zIndex: 10
+        zIndex: 10,
+        boxShadow: 'var(--neo-shadow-inset)'
       }}
     >
-      {/* Neobrutalist Marquee Ticker */}
-      <div className="neobrutal-ticker" aria-hidden="true">
-        <div className="neobrutal-ticker-track">
-          {[...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems].map((item, idx) => (
-            <span key={idx} style={{ margin: '0 1.5rem', display: 'inline-flex', alignItems: 'center', gap: '0.75rem' }}>
-              <span>{item}</span>
-              <span>⚡</span>
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div className="container" style={{ padding: '3.5rem 1.5rem 2.5rem' }}>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '2.5rem'
-          }}
-        >
-          {/* Main Footer Row */}
+      <div className="container" style={{ padding: '2.75rem 1.5rem 2.25rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               flexWrap: 'wrap',
-              gap: '1.5rem'
+              gap: '1.25rem'
             }}
           >
-            {/* Brand */}
             <div>
               <span
                 style={{
                   fontFamily: 'var(--font-heading)',
-                  fontWeight: 900,
-                  fontSize: '1.5rem',
-                  textTransform: 'uppercase',
-                  letterSpacing: '-0.02em',
+                  fontWeight: 800,
+                  fontSize: '1.25rem',
                   color: 'var(--text-primary)'
                 }}
               >
                 {personal.name}
               </span>
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-dim)', marginTop: '0.25rem', fontFamily: 'var(--font-mono)' }}>
+              <p
+                style={{
+                  fontSize: '0.86rem',
+                  color: 'var(--text-dim)',
+                  marginTop: '0.2rem',
+                  fontFamily: 'var(--font-mono)'
+                }}
+              >
                 B.Tech Student • Web Developer • Technology Enthusiast @ RGMCET
               </p>
             </div>
 
-            {/* Actions & Socials */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
               <a
                 href={personal.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-brutal btn-brutal-sm btn-brutal-ghost"
+                className="btn-neo btn-neo-sm"
                 aria-label="GitHub Profile"
               >
-                <Github size={16} />
+                <Github size={15} />
                 <span>GitHub</span>
               </a>
 
@@ -94,55 +69,53 @@ export default function Footer() {
                 href={personal.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-brutal btn-brutal-sm btn-brutal-ghost"
+                className="btn-neo btn-neo-sm"
                 aria-label="LinkedIn Profile"
               >
-                <Linkedin size={16} />
+                <Linkedin size={15} />
                 <span>LinkedIn</span>
               </a>
 
               <a
                 href={`mailto:${personal.email}`}
-                className="btn-brutal btn-brutal-sm btn-brutal-ghost"
+                className="btn-neo btn-neo-sm"
                 aria-label="Direct Email"
               >
-                <Mail size={16} />
+                <Mail size={15} />
                 <span>Email</span>
               </a>
 
               <button
                 onClick={scrollToTop}
-                className="btn-brutal btn-brutal-sm btn-brutal-lime"
+                className="btn-neo btn-neo-coral btn-neo-sm"
                 aria-label="Scroll back to top"
               >
                 <ArrowUp size={15} />
-                <span>Back to Top</span>
+                <span>Top</span>
               </button>
             </div>
           </div>
 
-          {/* Bottom Row */}
           <div
             style={{
-              paddingTop: '1.75rem',
-              borderTop: '2px solid var(--border-color)',
+              paddingTop: '1.25rem',
+              borderTop: '1px solid var(--border-subtle)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               flexWrap: 'wrap',
-              gap: '1rem',
+              gap: '0.75rem',
               fontFamily: 'var(--font-mono)',
-              fontSize: '0.82rem',
+              fontSize: '0.78rem',
               color: 'var(--text-dim)'
             }}
           >
             <div>
-              © {new Date().getFullYear()} {personal.name}. All verified projects & credentials preserved.
+              © {new Date().getFullYear()} {personal.name}. All genuine projects &amp; credentials preserved.
             </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 800 }}>
-              <span style={{ color: 'var(--accent-lime)' }}>■</span>
-              <span>NEOBRUTALIST ARCHITECTURE • REACT + VITE</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 700 }}>
+              <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: 'var(--coral)' }} />
+              <span>3D Neomorphism • Sky / Ocean / Coral</span>
             </div>
           </div>
         </div>

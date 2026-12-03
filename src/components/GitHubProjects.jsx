@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { useGitHubProjects } from '../hooks/useGitHubProjects';
 import { portfolioData } from '../data/portfolioData';
-import ScrambleText from './ScrambleText';
+import MaskReveal from './MaskReveal';
+import TiltCard from './TiltCard';
 import { SkeletonCard } from './Skeleton';
 import {
   Github,
@@ -11,7 +12,7 @@ import {
   Calendar,
   AlertCircle,
   FolderGit2,
-  ArrowRight,
+  RefreshCw,
   ExternalLink
 } from 'lucide-react';
 
@@ -22,10 +23,40 @@ export default function GitHubProjects() {
   const {
     filteredProjects,
     loading,
+    refreshing,
     error,
     activeFilter,
-    setActiveFilter
+    setActiveFilter,
+    refresh,
+    lastUpdated
   } = useGitHubProjects(personal.githubUsername);
+
+  // Pull-to-refresh touch state (non-intrusive to normal scroll)
+  const [pullDistance, setPullDistance] = useState(0);
+  const touchStartYRef = useRef(null);
+
+  const handleTouchStart = (e) => {
+    if (e.touches.length === 1) {
+      touchStartYRef.current = e.touches[0].clientY;
+    }
+  };
+
+  const handleTouchMove = (e) => {
+    if (touchStartYRef.current === null || refreshing || loading) return;
+    const delta = e.touches[0].clientY - touchStartYRef.current;
+    // Only engage pull indicator if pulling downward intentionally (> 24px)
+    if (delta > 24 && window.scrollY >= 0) {
+      setPullDistance(Math.min(delta - 24, 72));
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (pullDistance >= 52 && !refreshing) {
+      refresh();
+    }
+    setPullDistance(0);
+    touchStartYRef.current = null;
+  };
 
   const formatDate = (isoString) => {
     if (!isoString) return '';
@@ -37,69 +68,129 @@ export default function GitHubProjects() {
   };
 
   return (
-    <section id="github-projects" className="section" style={{ borderTop: 'var(--border-width) solid var(--border-color)', paddingTop: '4rem' }}>
+    <section
+      id="github-projects"
+      className="section"
+      style={{ paddingTop: '2.5rem' }}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
       <div className="container">
-        {/* Compact Neobrutal Header Box */}
-        <div
-          className="neobrutal-card"
-          style={{
-            padding: '1.75rem 2rem',
-            marginBottom: '2.25rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '1.25rem',
-            background: 'var(--bg-surface)'
-          }}
-        >
-          <div>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-                fontSize: '0.8rem',
-                fontFamily: 'var(--font-mono)',
-                fontWeight: 800,
-                color: 'var(--text-dim)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
-                marginBottom: '0.35rem'
-              }}
-            >
-              <Github size={15} />
-              <span>LIVE REPOSITORY FEED • @{personal.githubUsername}</span>
-            </div>
-            <h3 style={{ fontSize: '1.75rem', fontWeight: 900, textTransform: 'uppercase', lineHeight: 1.15 }}>
-              <ScrambleText text="OPEN-SOURCE REPOSITORIES" />
-            </h3>
-            <p style={{ fontSize: '0.92rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-              Dynamic synchronization with active GitHub codebases, public tools, and experiments.
-            </p>
-          </div>
-
-          <a
-            href={personal.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-brutal btn-brutal-primary btn-brutal-sm"
+        {/* Pull-to-Refresh Indicator */}
+        {(pullDistance > 0 || refreshing) && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem',
+              marginBottom: '1rem',
+              padding: '0.45rem 1rem',
+              borderRadius: 'var(--radius-full)',
+              background: 'var(--bg-surface)',
+              boxShadow: 'var(--neo-shadow-sm)',
+              width: 'fit-content',
+              marginLeft: 'auto',
+              marginRight: 'auto',
+              fontSize: '0.8rem',
+              fontFamily: 'var(--font-mono)',
+              color: 'var(--ocean-mid)',
+              transform: `translateY(${Math.min(pullDistance * 0.25, 14)}px)`,
+              transition: 'transform 0.15s ease'
+            }}
+            aria-live="polite"
           >
-            <Github size={15} />
-            <span>@{personal.githubUsername}</span>
-            <ExternalLink size={13} />
-          </a>
-        </div>
+            <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} color="var(--coral)" />
+            <span>
+              {refreshing
+                ? 'Refreshing repositories...'
+                : pullDistance >= 52
+                ? 'Release to refresh'
+                : 'Pull to refresh'}
+            </span>
+          </div>
+        )}
+
+        {/* Header Card */}
+        <MaskReveal>
+          <div
+            className="neo-card"
+            style={{
+              padding: '1.6rem 1.85rem',
+              marginBottom: '1.75rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '1rem'
+            }}
+          >
+            <div>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  fontSize: '0.76rem',
+                  fontFamily: 'var(--font-mono)',
+                  fontWeight: 700,
+                  color: 'var(--ocean-mid)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
+                  marginBottom: '0.25rem'
+                }}
+              >
+                <Github size={14} />
+                <span>Live Sync • @{personal.githubUsername}</span>
+                {lastUpdated && (
+                  <span style={{ color: 'var(--text-dim)', fontWeight: 500 }}>
+                    • Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                )}
+              </div>
+              <h3 style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                GitHub Repositories
+              </h3>
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+                Public repositories synced directly from GitHub. Pull down on touch or click Refresh to update.
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+              <button
+                onClick={refresh}
+                disabled={refreshing || loading}
+                className="btn-neo btn-neo-sm"
+                aria-label="Refresh GitHub repositories"
+              >
+                <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
+                <span>{refreshing ? 'Syncing...' : 'Refresh'}</span>
+              </button>
+
+              <a
+                href={personal.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-neo btn-neo-ocean btn-neo-sm"
+              >
+                <Github size={14} />
+                <span>@{personal.githubUsername}</span>
+                <ExternalLink size={12} />
+              </a>
+            </div>
+          </div>
+        </MaskReveal>
 
         {/* Filter Tabs */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '0.55rem',
-            marginBottom: '2rem',
+            gap: '0.5rem',
+            marginBottom: '1.75rem',
             overflowX: 'auto',
-            paddingBottom: '0.5rem',
+            paddingBottom: '0.4rem',
             WebkitOverflowScrolling: 'touch'
           }}
         >
@@ -109,7 +200,7 @@ export default function GitHubProjects() {
               <button
                 key={tab}
                 onClick={() => setActiveFilter(tab)}
-                className={`btn-brutal btn-brutal-sm ${isActive ? 'btn-brutal-lime' : 'btn-brutal-ghost'}`}
+                className={`btn-neo btn-neo-sm ${isActive ? 'btn-neo-coral' : ''}`}
                 style={{ whiteSpace: 'nowrap' }}
               >
                 <span>{tab}</span>
@@ -118,104 +209,104 @@ export default function GitHubProjects() {
           })}
         </div>
 
-        {/* Loading Skeleton Shimmer Placeholders */}
-        {loading && (
+        {/* Skeleton Loading State */}
+        {(loading || refreshing) && (
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
-              gap: '1.35rem'
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))',
+              gap: '1.25rem'
             }}
           >
-            {[1, 2, 3, 4, 5, 6].map((idx) => (
-              <SkeletonCard key={idx} height="230px" />
+            {[1, 2, 3].map((idx) => (
+              <SkeletonCard key={idx} height="220px" />
             ))}
           </div>
         )}
 
-        {/* Error Fallback */}
-        {!loading && error && (
+        {/* Error State with Retry */}
+        {!loading && !refreshing && error && (
           <div
-            className="neobrutal-card"
+            className="neo-card"
             style={{
               padding: '2rem',
               textAlign: 'center',
-              maxWidth: '560px',
-              margin: '0 auto',
-              background: 'var(--bg-card)'
+              maxWidth: '520px',
+              margin: '0 auto'
             }}
           >
-            <AlertCircle size={32} color="var(--accent-lime)" style={{ margin: '0 auto 0.75rem' }} />
-            <h4 style={{ fontSize: '1.2rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: '0.35rem' }}>
-              Repositories Cache Standby
+            <AlertCircle size={30} color="var(--coral)" style={{ margin: '0 auto 0.75rem' }} />
+            <h4 style={{ fontSize: '1.1rem', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
+              Unable to reach GitHub right now
             </h4>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
-              Direct connection reached a temporary rate limit. Explore live repositories on GitHub:
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
+              {error}. You can retry fetching or view repositories directly on GitHub.
             </p>
-            <a
-              href={personal.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-brutal btn-brutal-lime btn-brutal-sm"
-            >
-              <Github size={15} />
-              <span>Explore @{personal.githubUsername}</span>
-            </a>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <button onClick={refresh} className="btn-neo btn-neo-coral btn-neo-sm">
+                <RefreshCw size={14} />
+                <span>Retry</span>
+              </button>
+              <a
+                href={personal.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-neo btn-neo-sm"
+              >
+                <Github size={14} />
+                <span>Open GitHub</span>
+              </a>
+            </div>
           </div>
         )}
 
-        {/* Loaded Repositories Grid */}
-        {!loading && !error && filteredProjects.length > 0 && (
+        {/* Loaded Repositories */}
+        {!loading && !refreshing && !error && filteredProjects.length > 0 && (
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
-              gap: '1.35rem'
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))',
+              gap: '1.25rem'
             }}
           >
             {filteredProjects.map((repo) => (
-              <div
+              <TiltCard
                 key={repo.id}
-                className="neobrutal-card"
+                className="neo-card"
+                maxTilt={4}
                 style={{
-                  padding: '1.5rem',
+                  padding: '1.4rem',
                   display: 'flex',
                   flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  background: 'var(--bg-card)'
+                  justifyContent: 'space-between'
                 }}
               >
                 <div>
-                  {/* Top Bar: Language & Metrics */}
                   <div
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      marginBottom: '0.85rem'
+                      marginBottom: '0.75rem'
                     }}
                   >
-                    <span
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        fontSize: '0.78rem',
-                        fontFamily: 'var(--font-mono)',
-                        fontWeight: 800,
-                        background: 'var(--accent-lime)',
-                        color: '#000000',
-                        border: '1.5px solid var(--border-color)',
-                        padding: '0.15rem 0.55rem'
-                      }}
-                    >
+                    <span className="badge-neo" style={{ fontSize: '0.74rem', color: 'var(--ocean-mid)' }}>
                       <Code2 size={13} />
                       <span>{repo.language}</span>
                     </span>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontFamily: 'var(--font-mono)', fontSize: '0.8rem', fontWeight: 700 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.75rem',
+                        fontSize: '0.78rem',
+                        fontFamily: 'var(--font-mono)',
+                        color: 'var(--text-muted)'
+                      }}
+                    >
                       <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                        <Star size={13} />
+                        <Star size={13} color="var(--coral)" />
                         <span>{repo.stars}</span>
                       </span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
@@ -225,53 +316,36 @@ export default function GitHubProjects() {
                     </div>
                   </div>
 
-                  {/* Title */}
                   <h4
                     style={{
-                      fontSize: '1.2rem',
+                      fontSize: '1.12rem',
                       fontWeight: 800,
                       color: 'var(--text-primary)',
-                      marginBottom: '0.45rem',
-                      wordBreak: 'break-word',
-                      lineHeight: 1.2
+                      marginBottom: '0.35rem',
+                      wordBreak: 'break-word'
                     }}
                   >
                     {repo.name}
                   </h4>
 
-                  {/* Description */}
                   <p
                     style={{
-                      fontSize: '0.88rem',
-                      lineHeight: 1.6,
+                      fontSize: '0.86rem',
+                      lineHeight: 1.58,
                       color: 'var(--text-muted)',
-                      marginBottom: '1rem'
+                      marginBottom: '0.9rem'
                     }}
                   >
                     {repo.description}
                   </p>
 
-                  {/* Topics */}
                   {repo.topics && repo.topics.length > 0 && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        gap: '0.35rem',
-                        marginBottom: '1rem'
-                      }}
-                    >
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginBottom: '0.9rem' }}>
                       {repo.topics.slice(0, 4).map((topic, tIdx) => (
                         <span
                           key={tIdx}
-                          style={{
-                            fontSize: '0.74rem',
-                            fontFamily: 'var(--font-mono)',
-                            padding: '0.15rem 0.5rem',
-                            border: '1.5px solid var(--border-color)',
-                            background: 'var(--bg-surface)',
-                            fontWeight: 600
-                          }}
+                          className="badge-neo"
+                          style={{ fontSize: '0.7rem', padding: '0.14rem 0.5rem' }}
                         >
                           #{topic}
                         </span>
@@ -280,11 +354,10 @@ export default function GitHubProjects() {
                   )}
                 </div>
 
-                {/* Footer Action */}
                 <div
                   style={{
                     paddingTop: '0.85rem',
-                    borderTop: '2px solid var(--border-color)',
+                    borderTop: '1px solid var(--border-subtle)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -297,46 +370,44 @@ export default function GitHubProjects() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.35rem',
-                      fontSize: '0.76rem',
+                      fontSize: '0.74rem',
                       color: 'var(--text-dim)',
-                      fontFamily: 'var(--font-mono)',
-                      fontWeight: 700
+                      fontFamily: 'var(--font-mono)'
                     }}
                   >
                     <Calendar size={12} />
-                    <span>Updated {formatDate(repo.updatedAt)}</span>
+                    <span>{formatDate(repo.updatedAt)}</span>
                   </div>
 
                   <a
                     href={repo.htmlUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-brutal btn-brutal-sm btn-brutal-ghost"
-                    style={{ padding: '0.3rem 0.75rem', fontSize: '0.82rem' }}
+                    className="btn-neo btn-neo-sm"
+                    style={{ padding: '0.35rem 0.8rem', fontSize: '0.78rem' }}
                   >
-                    <Github size={14} />
-                    <span>View Code</span>
+                    <Github size={13} />
+                    <span>Code</span>
                   </a>
                 </div>
-              </div>
+              </TiltCard>
             ))}
           </div>
         )}
 
         {/* Empty State */}
-        {!loading && !error && filteredProjects.length === 0 && (
+        {!loading && !refreshing && !error && filteredProjects.length === 0 && (
           <div
-            className="neobrutal-card"
+            className="neo-card"
             style={{
-              padding: '2.5rem',
+              padding: '2rem',
               textAlign: 'center',
-              maxWidth: '440px',
-              margin: '0 auto',
-              background: 'var(--bg-card)'
+              maxWidth: '420px',
+              margin: '0 auto'
             }}
           >
-            <FolderGit2 size={32} color="var(--accent-lime)" style={{ margin: '0 auto 0.75rem' }} />
-            <h4 style={{ fontSize: '1.1rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: '0.35rem' }}>
+            <FolderGit2 size={30} color="var(--coral)" style={{ margin: '0 auto 0.6rem' }} />
+            <h4 style={{ fontSize: '1.05rem', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
               No repositories in this category
             </h4>
             <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>

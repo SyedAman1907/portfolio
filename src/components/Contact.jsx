@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { portfolioData } from '../data/portfolioData';
 import { sendContactEmail, validateContactForm } from '../services/emailService';
-import ScrambleText from './ScrambleText';
+import { useToast } from '../context/ToastContext';
+import MaskReveal from './MaskReveal';
+import TiltCard from './TiltCard';
 import {
   Mail,
   MapPin,
@@ -13,11 +15,13 @@ import {
   Check,
   AlertCircle,
   Loader2,
-  ExternalLink
+  ExternalLink,
+  RefreshCw
 } from 'lucide-react';
 
 export default function Contact() {
   const { personal } = portfolioData;
+  const { showToast } = useToast();
 
   const [copied, setCopied] = useState(false);
   const [formData, setFormData] = useState({
@@ -37,13 +41,13 @@ export default function Contact() {
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(personal.email);
     setCopied(true);
+    showToast('Email address copied to clipboard');
     setTimeout(() => setCopied(false), 2200);
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
@@ -52,7 +56,6 @@ export default function Contact() {
   const handleBlur = (e) => {
     const { name } = e.target;
     setTouched((prev) => ({ ...prev, [name]: true }));
-
     const currentErrors = validateContactForm(formData);
     if (currentErrors[name]) {
       setErrors((prev) => ({ ...prev, [name]: currentErrors[name] }));
@@ -101,79 +104,75 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="section" style={{ borderTop: 'var(--border-width) solid var(--border-color)' }}>
+    <section id="contact" className="section">
       <div className="container">
-        {/* Section Header */}
-        <div className="section-header">
-          <div className="section-tag-box">
-            <span>// 08. COMMUNICATION</span>
+        <MaskReveal>
+          <div className="section-header">
+            <div className="section-tag-neo">
+              <span>// 08. Communication</span>
+            </div>
+            <h2 className="section-title">
+              LET&apos;S BUILD <span className="gradient-text-ocean">SOMETHING GREAT.</span>
+            </h2>
+            <p className="section-subtitle">
+              Open to software engineering internships, freelance web projects, technical workshops, and developer collaborations.
+            </p>
           </div>
-          <h2 className="section-title">
-            <ScrambleText text="GET IN TOUCH" />
-          </h2>
-          <p className="section-subtitle">
-            Open to software engineering internships, technical workshops, and developer collaborations.
-          </p>
-        </div>
+        </MaskReveal>
 
-        {/* Contact Layout */}
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: '1fr',
-            gap: '2.5rem',
-            maxWidth: '1080px',
+            gap: '2.25rem',
+            maxWidth: '1040px',
             margin: '0 auto',
             alignItems: 'start'
           }}
-          className="contact-layout-brutal"
+          className="contact-neo-grid"
         >
           <style>{`
             @media (min-width: 900px) {
-              .contact-layout-brutal {
-                grid-template-columns: 0.95fr 1.05fr !important;
-                gap: 3.25rem !important;
+              .contact-neo-grid {
+                grid-template-columns: 0.92fr 1.08fr !important;
+                gap: 2.75rem !important;
               }
             }
           `}</style>
 
-          {/* Left Column: Direct Info */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <div
-              className="neobrutal-card"
+          {/* Left Column: Direct Contact Card */}
+          <MaskReveal delay={60} direction="left">
+            <TiltCard
+              className="neo-card"
+              maxTilt={3}
               style={{
-                padding: '2.25rem',
-                background: 'var(--bg-card)',
-                border: 'var(--border-thick) solid var(--border-color)',
+                padding: '2rem',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '1.5rem'
+                gap: '1.35rem'
               }}
             >
               <div>
                 <h3
                   style={{
-                    fontSize: '1.45rem',
-                    fontWeight: 900,
-                    textTransform: 'uppercase',
+                    fontSize: '1.35rem',
+                    fontWeight: 800,
                     color: 'var(--text-primary)',
-                    marginBottom: '0.45rem'
+                    marginBottom: '0.4rem'
                   }}
                 >
-                  Let's Build Together
+                  Let&apos;s Build Together
                 </h3>
-                <p style={{ fontSize: '0.94rem', color: 'var(--text-muted)', lineHeight: 1.65 }}>
+                <p style={{ fontSize: '0.92rem', color: 'var(--text-muted)', lineHeight: 1.65 }}>
                   Whether you have an internship position, a hackathon project, or want to discuss modern web technologies—reach out directly.
                 </p>
               </div>
 
-              {/* Direct Email Box */}
+              {/* Direct Email Well */}
               <div
+                className="neo-well"
                 style={{
-                  padding: '1.25rem',
-                  background: 'var(--bg-surface)',
-                  border: '2px solid var(--border-color)',
-                  boxShadow: '3px 3px 0px var(--shadow-color)',
+                  padding: '1rem 1.15rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -183,28 +182,36 @@ export default function Contact() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', overflow: 'hidden' }}>
                   <div
                     style={{
-                      width: '42px',
-                      height: '42px',
-                      background: 'var(--accent-lime)',
-                      border: '2px solid var(--border-color)',
-                      boxShadow: '2px 2px 0px var(--shadow-color)',
+                      width: '40px',
+                      height: '40px',
+                      borderRadius: 'var(--radius-sm)',
+                      background: 'var(--coral)',
+                      color: '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: '#000000',
-                      flexShrink: 0
+                      flexShrink: 0,
+                      boxShadow: '0 4px 12px var(--coral-glow)'
                     }}
                   >
-                    <Mail size={20} />
+                    <Mail size={18} />
                   </div>
                   <div style={{ overflow: 'hidden' }}>
-                    <div style={{ fontSize: '0.76rem', fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--text-dim)', textTransform: 'uppercase' }}>
+                    <div
+                      style={{
+                        fontSize: '0.72rem',
+                        fontFamily: 'var(--font-mono)',
+                        fontWeight: 700,
+                        color: 'var(--text-dim)',
+                        textTransform: 'uppercase'
+                      }}
+                    >
                       Direct Email
                     </div>
                     <div
                       style={{
-                        fontSize: '0.94rem',
-                        fontWeight: 800,
+                        fontSize: '0.88rem',
+                        fontWeight: 700,
                         fontFamily: 'var(--font-mono)',
                         color: 'var(--text-primary)',
                         whiteSpace: 'nowrap',
@@ -219,14 +226,14 @@ export default function Contact() {
 
                 <button
                   onClick={handleCopyEmail}
-                  className="btn-brutal btn-brutal-sm btn-brutal-ghost"
-                  style={{ flexShrink: 0, padding: '0.4rem 0.85rem' }}
+                  className="btn-neo btn-neo-sm"
+                  style={{ flexShrink: 0, padding: '0.4rem 0.78rem' }}
                   aria-label="Copy email address"
                 >
                   {copied ? (
                     <>
-                      <Check size={14} />
-                      <span>Copied!</span>
+                      <Check size={14} color="var(--coral)" />
+                      <span>Copied</span>
                     </>
                   ) : (
                     <>
@@ -237,35 +244,35 @@ export default function Contact() {
                 </button>
               </div>
 
-              {/* Location & Status Info */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                  <MapPin size={16} />
+              {/* Location & Status */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                  <MapPin size={16} color="var(--ocean-mid)" />
                   <span>{personal.location}</span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                  <span style={{ color: 'var(--accent-lime)' }}>■</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                  <span className="status-pulse-coral" />
                   <span>Available for 2026 Developer Internships</span>
                 </div>
               </div>
 
-              {/* Socials */}
+              {/* Social Links */}
               <div
                 style={{
-                  paddingTop: '1.25rem',
-                  borderTop: '2px solid var(--border-color)',
+                  paddingTop: '1.15rem',
+                  borderTop: '1px solid var(--border-subtle)',
                   display: 'flex',
-                  gap: '0.85rem'
+                  gap: '0.75rem'
                 }}
               >
                 <a
                   href={personal.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-brutal btn-brutal-ghost btn-brutal-sm"
+                  className="btn-neo btn-neo-sm"
                   style={{ flex: 1 }}
                 >
-                  <Github size={16} />
+                  <Github size={15} />
                   <span>GitHub</span>
                   <ExternalLink size={12} />
                 </a>
@@ -274,285 +281,259 @@ export default function Contact() {
                   href={personal.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-brutal btn-brutal-ghost btn-brutal-sm"
+                  className="btn-neo btn-neo-sm"
                   style={{ flex: 1 }}
                 >
-                  <Linkedin size={16} />
+                  <Linkedin size={15} />
                   <span>LinkedIn</span>
                   <ExternalLink size={12} />
                 </a>
               </div>
-            </div>
-          </div>
+            </TiltCard>
+          </MaskReveal>
 
-          {/* Right Column: Neobrutalist Form */}
-          <div
-            className="neobrutal-card"
-            style={{
-              padding: '2.5rem',
-              background: 'var(--bg-card)',
-              border: 'var(--border-thick) solid var(--border-color)',
-              boxShadow: 'var(--shadow-offset-lg)'
-            }}
-          >
-            <h3
-              style={{
-                fontSize: '1.5rem',
-                fontWeight: 900,
-                textTransform: 'uppercase',
-                color: 'var(--text-primary)',
-                marginBottom: '0.45rem'
-              }}
-            >
-              Send A Direct Message
-            </h3>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1.75rem' }}>
-              Fill in your inquiry details below. I will respond promptly to your email.
-            </p>
-
-            {/* Success Notification */}
-            {status === 'success' && (
-              <div
+          {/* Right Column: Contact Form */}
+          <MaskReveal delay={120} direction="right">
+            <div className="neo-card" style={{ padding: '2.15rem' }}>
+              <h3
                 style={{
-                  padding: '1.5rem',
-                  background: 'var(--bg-surface)',
-                  border: '2px solid var(--border-color)',
-                  boxShadow: '4px 4px 0px var(--shadow-color)',
-                  marginBottom: '1.5rem'
+                  fontSize: '1.35rem',
+                  fontWeight: 800,
+                  color: 'var(--text-primary)',
+                  marginBottom: '0.35rem'
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginBottom: '0.5rem' }}>
-                  <CheckCircle2 size={20} color="var(--accent-lime)" />
-                  <span style={{ fontWeight: 900, fontSize: '1.05rem', textTransform: 'uppercase' }}>
-                    Message Delivered
-                  </span>
-                </div>
-                <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                  {successMessage}
-                </p>
+                Send a Direct Message
+              </h3>
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
+                Fill in your inquiry details below. I will respond promptly to your email.
+              </p>
 
-                {mailtoFallback && (
-                  <a
-                    href={mailtoFallback}
-                    className="btn-brutal btn-brutal-lime btn-brutal-sm"
-                    style={{ marginTop: '1rem', display: 'inline-flex' }}
-                  >
-                    <Mail size={15} />
-                    <span>Open in Email App</span>
-                  </a>
-                )}
-
-                <button
-                  onClick={() => setStatus('idle')}
-                  className="btn-brutal btn-brutal-ghost btn-brutal-sm"
-                  style={{ marginTop: '0.85rem', marginLeft: mailtoFallback ? '0.65rem' : '0' }}
-                >
-                  Send another inquiry
-                </button>
-              </div>
-            )}
-
-            {/* Error Notification */}
-            {status === 'error' && (
-              <div
-                style={{
-                  padding: '1.25rem',
-                  background: 'rgba(239, 68, 68, 0.1)',
-                  border: '2px solid #ef4444',
-                  color: '#ef4444',
-                  marginBottom: '1.5rem',
-                  fontSize: '0.9rem'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 800 }}>
-                  <AlertCircle size={18} />
-                  <span>{errorMessage}</span>
-                </div>
-                <a
-                  href={`mailto:${personal.email}`}
+              {/* Success State */}
+              {status === 'success' && (
+                <div
+                  className="neo-well"
                   style={{
-                    display: 'inline-block',
-                    marginTop: '0.65rem',
-                    fontWeight: 700,
-                    textDecoration: 'underline',
-                    color: 'var(--text-primary)'
+                    padding: '1.35rem',
+                    marginBottom: '1.25rem',
+                    border: '1px solid var(--coral)'
                   }}
                 >
-                  Click to email directly at {personal.email}
-                </a>
-              </div>
-            )}
-
-            {status !== 'success' && (
-              <form onSubmit={handleSubmit} noValidate>
-                {/* Honeypot */}
-                <input
-                  type="text"
-                  name="botcheck"
-                  value={formData.botcheck}
-                  onChange={handleChange}
-                  style={{ display: 'none' }}
-                  tabIndex={-1}
-                  autoComplete="off"
-                />
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
-                  {/* Name */}
-                  <div>
-                    <label
-                      htmlFor="contact-name"
-                      style={{
-                        display: 'block',
-                        fontSize: '0.84rem',
-                        fontFamily: 'var(--font-mono)',
-                        fontWeight: 800,
-                        textTransform: 'uppercase',
-                        color: 'var(--text-secondary)',
-                        marginBottom: '0.45rem'
-                      }}
-                    >
-                      Your Name *
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      placeholder="e.g. Alex Morgan"
-                      className="form-input-brutal"
-                      aria-invalid={!!errors.name}
-                    />
-                    {touched.name && errors.name && (
-                      <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#ef4444', marginTop: '0.35rem', display: 'block' }}>
-                        {errors.name}
-                      </span>
-                    )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginBottom: '0.45rem' }}>
+                    <CheckCircle2 size={20} color="var(--coral)" />
+                    <span style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--text-primary)' }}>
+                      Message Sent Successfully
+                    </span>
                   </div>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                    {successMessage}
+                  </p>
 
-                  {/* Email */}
-                  <div>
-                    <label
-                      htmlFor="contact-email"
-                      style={{
-                        display: 'block',
-                        fontSize: '0.84rem',
-                        fontFamily: 'var(--font-mono)',
-                        fontWeight: 800,
-                        textTransform: 'uppercase',
-                        color: 'var(--text-secondary)',
-                        marginBottom: '0.45rem'
-                      }}
-                    >
-                      Your Email Address *
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      placeholder="alex@company.com"
-                      className="form-input-brutal"
-                      aria-invalid={!!errors.email}
-                    />
-                    {touched.email && errors.email && (
-                      <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#ef4444', marginTop: '0.35rem', display: 'block' }}>
-                        {errors.email}
-                      </span>
+                  <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', marginTop: '0.95rem' }}>
+                    {mailtoFallback && (
+                      <a href={mailtoFallback} className="btn-neo btn-neo-coral btn-neo-sm">
+                        <Mail size={14} />
+                        <span>Open in Email App</span>
+                      </a>
                     )}
+                    <button onClick={() => setStatus('idle')} className="btn-neo btn-neo-sm">
+                      Send another message
+                    </button>
                   </div>
-
-                  {/* Subject */}
-                  <div>
-                    <label
-                      htmlFor="contact-subject"
-                      style={{
-                        display: 'block',
-                        fontSize: '0.84rem',
-                        fontFamily: 'var(--font-mono)',
-                        fontWeight: 800,
-                        textTransform: 'uppercase',
-                        color: 'var(--text-secondary)',
-                        marginBottom: '0.45rem'
-                      }}
-                    >
-                      Subject
-                    </label>
-                    <input
-                      id="contact-subject"
-                      type="text"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      placeholder="Internship Inquiry / Project Collaboration"
-                      className="form-input-brutal"
-                    />
-                  </div>
-
-                  {/* Message */}
-                  <div>
-                    <label
-                      htmlFor="contact-message"
-                      style={{
-                        display: 'block',
-                        fontSize: '0.84rem',
-                        fontFamily: 'var(--font-mono)',
-                        fontWeight: 800,
-                        textTransform: 'uppercase',
-                        color: 'var(--text-secondary)',
-                        marginBottom: '0.45rem'
-                      }}
-                    >
-                      Your Message *
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      placeholder="Hello Aman, I came across your portfolio and would like to connect regarding..."
-                      className="form-input-brutal"
-                      rows={4}
-                      aria-invalid={!!errors.message}
-                    />
-                    {touched.message && errors.message && (
-                      <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#ef4444', marginTop: '0.35rem', display: 'block' }}>
-                        {errors.message}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Submit Button */}
-                  <button
-                    type="submit"
-                    disabled={status === 'submitting'}
-                    className="btn-brutal btn-brutal-lime"
-                    style={{
-                      width: '100%',
-                      marginTop: '0.5rem',
-                      opacity: status === 'submitting' ? 0.7 : 1
-                    }}
-                  >
-                    {status === 'submitting' ? (
-                      <>
-                        <Loader2 size={18} className="animate-spin" />
-                        <span>Dispatching...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send size={16} />
-                        <span>Send Message</span>
-                      </>
-                    )}
-                  </button>
                 </div>
-              </form>
-            )}
-          </div>
+              )}
+
+              {/* Error State with Retry */}
+              {status === 'error' && (
+                <div
+                  className="neo-well"
+                  style={{
+                    padding: '1.15rem',
+                    marginBottom: '1.25rem',
+                    border: '1px solid var(--coral)'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, color: 'var(--coral)', marginBottom: '0.45rem' }}>
+                    <AlertCircle size={17} />
+                    <span>{errorMessage}</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <button type="button" onClick={handleSubmit} className="btn-neo btn-neo-sm">
+                      <RefreshCw size={13} />
+                      <span>Retry</span>
+                    </button>
+                    <a
+                      href={`mailto:${personal.email}`}
+                      style={{
+                        fontSize: '0.84rem',
+                        fontWeight: 700,
+                        textDecoration: 'underline',
+                        color: 'var(--ocean-mid)'
+                      }}
+                    >
+                      Email directly at {personal.email}
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              {status !== 'success' && (
+                <form onSubmit={handleSubmit} noValidate>
+                  <input
+                    type="text"
+                    name="botcheck"
+                    value={formData.botcheck}
+                    onChange={handleChange}
+                    style={{ display: 'none' }}
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+                    <div>
+                      <label
+                        htmlFor="contact-name"
+                        style={{
+                          display: 'block',
+                          fontSize: '0.8rem',
+                          fontFamily: 'var(--font-mono)',
+                          fontWeight: 700,
+                          color: 'var(--text-secondary)',
+                          marginBottom: '0.4rem'
+                        }}
+                      >
+                        Your Name *
+                      </label>
+                      <input
+                        id="contact-name"
+                        type="text"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        placeholder="e.g. Alex Morgan"
+                        className="form-input-neo"
+                        aria-invalid={!!errors.name}
+                      />
+                      {touched.name && errors.name && (
+                        <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--coral)', marginTop: '0.3rem', display: 'block' }}>
+                          {errors.name}
+                        </span>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-email"
+                        style={{
+                          display: 'block',
+                          fontSize: '0.8rem',
+                          fontFamily: 'var(--font-mono)',
+                          fontWeight: 700,
+                          color: 'var(--text-secondary)',
+                          marginBottom: '0.4rem'
+                        }}
+                      >
+                        Your Email Address *
+                      </label>
+                      <input
+                        id="contact-email"
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        placeholder="alex@company.com"
+                        className="form-input-neo"
+                        aria-invalid={!!errors.email}
+                      />
+                      {touched.email && errors.email && (
+                        <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--coral)', marginTop: '0.3rem', display: 'block' }}>
+                          {errors.email}
+                        </span>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-subject"
+                        style={{
+                          display: 'block',
+                          fontSize: '0.8rem',
+                          fontFamily: 'var(--font-mono)',
+                          fontWeight: 700,
+                          color: 'var(--text-secondary)',
+                          marginBottom: '0.4rem'
+                        }}
+                      >
+                        Subject
+                      </label>
+                      <input
+                        id="contact-subject"
+                        type="text"
+                        name="subject"
+                        value={formData.subject}
+                        onChange={handleChange}
+                        placeholder="Internship Inquiry / Project Collaboration"
+                        className="form-input-neo"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-message"
+                        style={{
+                          display: 'block',
+                          fontSize: '0.8rem',
+                          fontFamily: 'var(--font-mono)',
+                          fontWeight: 700,
+                          color: 'var(--text-secondary)',
+                          marginBottom: '0.4rem'
+                        }}
+                      >
+                        Your Message *
+                      </label>
+                      <textarea
+                        id="contact-message"
+                        name="message"
+                        value={formData.message}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        placeholder="Hello Aman, I came across your portfolio and would like to connect regarding..."
+                        className="form-input-neo"
+                        rows={4}
+                        aria-invalid={!!errors.message}
+                      />
+                      {touched.message && errors.message && (
+                        <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--coral)', marginTop: '0.3rem', display: 'block' }}>
+                          {errors.message}
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={status === 'submitting'}
+                      className="btn-neo btn-neo-coral"
+                      style={{ width: '100%', marginTop: '0.35rem' }}
+                    >
+                      {status === 'submitting' ? (
+                        <>
+                          <Loader2 size={17} className="animate-spin" />
+                          <span>Sending message...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Send size={16} />
+                          <span>Send Message</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          </MaskReveal>
         </div>
       </div>
     </section>

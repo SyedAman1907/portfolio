@@ -1,98 +1,200 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
+/**
+ * CustomCursor
+ * Desktop-only interactive cursor with central pointer, smooth outer ring,
+ * and contextual labels (VIEW, OPEN, EXPLORE, COPY, DRAG) via `data-cursor`.
+ * Disabled on touch devices and when prefers-reduced-motion is active.
+ */
 export default function CustomCursor() {
-  const [pos, setPos] = useState({ x: -100, y: -100 });
-  const [isHovering, setIsHovering] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-  const [isTouch, setIsTouch] = useState(false);
+  const [enabled, setEnabled] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [cursorState, setCursorState] = useState({
+    label: '',
+    isHoveringInteractive: false,
+    isPressed: false
+  });
+
+  const dotRef = useRef(null);
+  const ringRef = useRef(null);
+  const targetPos = useRef({ x: -100, y: -100 });
+  const ringPos = useRef({ x: -100, y: -100 });
+  const rafRef = useRef(null);
 
   useEffect(() => {
-    // Disable on touch screens or if user prefers reduced motion
-    if (
-      window.matchMedia('(pointer: coarse)').matches ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      setIsTouch(true);
-      return;
-    }
+    if (typeof window === 'undefined') return;
+
+    const pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const evaluate = () => {
+      const active = pointerQuery.matches && !motionQuery.matches;
+      setEnabled(active);
+      document.body.classList.toggle('custom-cursor-enabled', active);
+    };
+
+    evaluate();
+    pointerQuery.addEventListener('change', evaluate);
+    motionQuery.addEventListener('change', evaluate);
+
+    return () => {
+      document.body.classList.remove('custom-cursor-enabled');
+      pointerQuery.removeEventListener('change', evaluate);
+      motionQuery.removeEventListener('change', evaluate);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
 
     const handleMouseMove = (e) => {
-      setPos({ x: e.clientX, y: e.clientY });
-      if (!isVisible) setIsVisible(true);
+      targetPos.current = { x: e.clientX, y: e.clientY };
+      if (!visible) setVisible(true);
+
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+      }
+
+      const targetEl = e.target instanceof Element ? e.target : null;
+      const labeledEl = targetEl?.closest('[data-cursor]');
+      const interactiveEl = targetEl?.closest('a, button, [role="button"], input, textarea');
+
+      const nextLabel = labeledEl?.getAttribute('data-cursor') || '';
+      const nextInteractive = Boolean(interactiveEl || labeledEl);
+
+      setCursorState((prev) => {
+        if (
+          prev.label === nextLabel &&
+          prev.isHoveringInteractive === nextInteractive
+        ) {
+          return prev;
+        }
+        return {
+          ...prev,
+          label: nextLabel,
+          isHoveringInteractive: nextInteractive
+        };
+      });
+    };
+
+    const handleMouseDown = () => {
+      setCursorState((prev) => ({ ...prev, isPressed: true }));
+    };
+
+    const handleMouseUp = () => {
+      setCursorState((prev) => ({ ...prev, isPressed: false }));
     };
 
     const handleMouseLeave = () => {
-      setIsVisible(false);
+      setVisible(false);
     };
 
     const handleMouseEnter = () => {
-      setIsVisible(true);
+      setVisible(true);
     };
 
-    const handleOver = (e) => {
-      const target = e.target;
-      if (
-        target.closest('a') ||
-        target.closest('button') ||
-        target.closest('.interactive-target') ||
-        target.getAttribute('role') === 'button'
-      ) {
-        setIsHovering(true);
-      } else {
-        setIsHovering(false);
+    const animateRing = () => {
+      ringPos.current.x += (targetPos.current.x - ringPos.current.x) * 0.18;
+      ringPos.current.y += (targetPos.current.y - ringPos.current.y) * 0.18;
+
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${ringPos.current.x}px, ${ringPos.current.y}px, 0) translate(-50%, -50%)`;
       }
+      rafRef.current = requestAnimationFrame(animateRing);
     };
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('mousedown', handleMouseDown);
+    window.addEventListener('mouseup', handleMouseUp);
     document.addEventListener('mouseleave', handleMouseLeave);
     document.addEventListener('mouseenter', handleMouseEnter);
-    document.addEventListener('mouseover', handleOver, { passive: true });
+    rafRef.current = requestAnimationFrame(animateRing);
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mousedown', handleMouseDown);
+      window.removeEventListener('mouseup', handleMouseUp);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
-      document.removeEventListener('mouseover', handleOver);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [isVisible]);
+  }, [enabled, visible]);
 
-  if (isTouch || !isVisible) return null;
+  if (!enabled) return null;
+
+  const hasLabel = Boolean(cursorState.label);
+  const ringSize = hasLabel ? 72 : cursorState.isHoveringInteractive ? 46 : 34;
 
   return (
     <>
-      {/* Primary Dot */}
+      {/* Outer Animated Ring / Contextual Pill */}
       <div
+        ref={ringRef}
+        aria-hidden="true"
         style={{
           position: 'fixed',
           top: 0,
           left: 0,
-          width: isHovering ? '12px' : '8px',
-          height: isHovering ? '12px' : '8px',
+          width: `${ringSize}px`,
+          height: `${ringSize}px`,
           borderRadius: '50%',
-          backgroundColor: 'var(--accent-lime)',
-          border: '1.5px solid var(--text-color)',
-          transform: `translate3d(${pos.x - (isHovering ? 6 : 4)}px, ${pos.y - (isHovering ? 6 : 4)}px, 0)`,
-          pointerEvents: 'none',
-          zIndex: 9999,
-          transition: 'width 0.15s ease, height 0.15s ease, background-color 0.15s ease',
-          mixBlendMode: 'difference'
-        }}
-      />
-      {/* Subtle Outer Follower Ring */}
-      <div
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: isHovering ? '44px' : '26px',
-          height: isHovering ? '44px' : '26px',
-          borderRadius: isHovering ? '8px' : '50%',
-          border: '2px solid var(--text-color)',
-          transform: `translate3d(${pos.x - (isHovering ? 22 : 13)}px, ${pos.y - (isHovering ? 22 : 13)}px, 0)`,
+          border: hasLabel
+            ? '1.5px solid var(--coral)'
+            : cursorState.isHoveringInteractive
+              ? '1.5px solid var(--coral)'
+              : '1.5px solid var(--ocean-mid)',
+          background: hasLabel
+            ? 'var(--coral)'
+            : cursorState.isHoveringInteractive
+              ? 'rgba(255, 120, 107, 0.1)'
+              : 'transparent',
+          color: '#FFFFFF',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           pointerEvents: 'none',
           zIndex: 9998,
-          transition: 'transform 0.08s ease-out, width 0.2s cubic-bezier(0.16, 1, 0.3, 1), height 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.2s ease',
-          opacity: 0.75
+          opacity: visible ? (cursorState.isPressed ? 0.78 : 1) : 0,
+          scale: cursorState.isPressed ? '0.88' : '1',
+          transition:
+            'width 0.24s cubic-bezier(0.16, 1, 0.3, 1), height 0.24s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, scale 0.15s ease',
+          boxShadow: hasLabel ? '0 8px 24px var(--coral-glow)' : 'none',
+          willChange: 'transform'
+        }}
+      >
+        {hasLabel && (
+          <span
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.62rem',
+              fontWeight: 800,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              userSelect: 'none'
+            }}
+          >
+            {cursorState.label}
+          </span>
+        )}
+      </div>
+
+      {/* Central Precision Dot */}
+      <div
+        ref={dotRef}
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: hasLabel ? '0px' : '7px',
+          height: hasLabel ? '0px' : '7px',
+          borderRadius: '50%',
+          background: cursorState.isHoveringInteractive ? 'var(--coral)' : 'var(--ocean-main)',
+          pointerEvents: 'none',
+          zIndex: 9998,
+          opacity: visible && !hasLabel ? 1 : 0,
+          transition: 'width 0.18s ease, height 0.18s ease, opacity 0.18s ease, background-color 0.2s ease',
+          willChange: 'transform'
         }}
       />
     </>
